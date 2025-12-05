@@ -1,0 +1,1 @@
+This repo is trying to maximize the intelligence of model under 500M, drawing inspiration from the [nanochat](https://github.com/karpathy/nanochat) repo.

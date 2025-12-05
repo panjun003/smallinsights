@@ -1,0 +1,68 @@
+device: ""
+stage: pretrain
+data:
+  name: mix
+  # data_dir: /mnt/d/work/data/nanochat/base_data
+  # data_dir: /mnt/d/work/data/synth/base_data
+  data_dir: /mnt/d/work/data/nanochat/base_data
+  validation_data_name: nanochat
+  validation_data_dir: /mnt/d/work/data/nanochat/base_data
+  training_datasets:
+    - name: nanochat
+      path: /mnt/d/work/data/nanochat/base_data
+      mix_rate: 0.5
+    - name: nemotron_climbmix
+      path: /mnt/d/work/data/nemotron_climbmix/climbmix_small/decoded
+      mix_rate: 0.3
+    - name: synth
+      path: /mnt/d/work/data/synth/base_data
+      mix_rate: 0.2
+tokenizer:
+  # name: nanochat_tokenizer_131072
+  # path: /mnt/d/work/data/smallinsights/tokenizer/nanochat_tokenizer_131072
+  name: nanochat_tokenizer_65536
+  path: /mnt/d/work/data/smallinsights/tokenizer/nanochat_tokenizer_65536
+model:
+  name: GPT
+  sequence_len: 2048
+  vocab_size: 65536 # 65536=2**16, 131072=2**17, 262144=2**18
+  num_layer: 32
+  embd_dim: 256
+  num_head: 16
+  num_kv_head: 8
+  intermediate_size: 768 # model_dim * 2
+  head_dim: 32 # 2 * (model_dim // num_heads)
+  embd_dim_proj: -1
+  num_experts: 0
+  num_experts_per_tok: 2
+  norm_topk_prob: true
+  num_layer_loop: 1
+  block_type: BlockMultiLinear
+  num_linear_layer: 4
+
+pretrain:
+  base_dir: /mnt/d/work/data/smallinsights/model
+  eval_bundle_dir: /mnt/d/work/data/nanochat/eval_bundle
+  max_seq_len: 2048
+  num_iterations: -1
+  target_flops: -1.0
+  target_param_data_ratio: 2000
+  device_batch_size: 2
+  total_batch_size_in_token: 1048576 #524288 # total desired batch size, in #tokens
+  embedding_lr: 0.2 #learning rate for the embedding parameters (Adam)
+  unembedding_lr: 0.004 # learning rate for the unembedding parameters (Adam)
+  weight_decay: 0.0 # weight decay for the embedding/unembedding parameters (Adam)
+  matrix_lr: 0.02 # learning rate for the matrix parameters (Muon)
+  grad_clip: 1.0 # gradient clipping value (0.0: disabled)
+
+  eval_every: 500 # every how many steps to evaluate the model for val bpb
+  eval_tokens: 10485760 #20*524288 # number of tokens to evaluate val loss on
+  core_metric_every: 500 # every how many steps to evaluate the core metric (-1: disable)
+  core_metric_max_per_task: 500 # examples per task in estimating the core metric
+  sample_every: 100 # every how many steps to sample from the model
+  save_every: 1000
+
+  warmup_ratio: 0.0 # ratio of iterations for LR warmup
+  warmdown_ratio: 0.2 # ratio of iterations for LR warmdown
+  final_lr_frac: 0.0 # final LR is this fraction of the initial LR
+  
